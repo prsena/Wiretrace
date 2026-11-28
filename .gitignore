@@ -222,3 +222,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Network captures
+*.pcap
+*.pcapng
+*.cap
+
+# Approved synthetic sample captures
+!data/samples/normal_traffic.pcap
+!data/samples/mixed_traffic.pcapng
+!data/samples/suspicious_traffic.pcap
