@@ -7,8 +7,11 @@ gatherUsageStats = false
 
 [theme]
 base = "dark"
-primaryColor = "#388DF8"
+primaryColor = "#38BDF8"
 backgroundColor = "#0B1120"
 secondaryBackgroundColor = "#151E2D"
 textColor = "#E2E8F0"
 font = "sans serif"
+borderColor = "#334155"
+showWidgetBorder = true
+baseRadius = "0.5rem"

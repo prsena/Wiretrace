@@ -1,62 +1,54 @@
 """
-Main entry point for Wiretrace,
+Main entry point for Wiretrace.
 """
 
 import streamlit as st
 
+from wiretrace.ui.layout import (
+    render_capture_controls,
+    render_capture_status,
+    render_header,
+)
+from wiretrace.ui.network_explorer import render_network_explorer
+from wiretrace.ui.overview import render_overview
+from wiretrace.ui.packet_inspector import render_packet_inspector
+from wiretrace.ui.state import initialize_state
+from wiretrace.ui.threat_findings import render_threat_findings
+
 st.set_page_config(
-    page_title="Wiretrace", layout="wide", initial_sidebar_state="collapsed"
+    page_title="Wiretrace",
+    page_icon="📡",
+    layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
-
-def overview() -> None:
-    # Display the network traffic overview
-    st.title("Overview")
-    st.caption("Inspect. Trace. Investigate.")
-
-    st.divider()
-
-    capture = st.file_uploader(
-        "Upload a packet capture",
-        type=["pcap", "pcapng"],
-        help="Upload a network capture you are authorized to analyze.",
-    )
-
-    if capture is None:
-        st.info("Upload a packet capture to begin your investigation.")
-    else:
-        st.success("Capture selected: {capture.name}")
-        st.caption("Packet analysis is not yet implemented.")
-
-
-def network_explorer() -> None:
-    # Display network topology and host connections
-    st.title("Network Explorer")
-    st.info("Network exploration is not yet implemented.")
-
-
-def packet_inspector() -> None:
-    # Display individual packets and protocol details
-    st.title("Packet Inspector")
-    st.info("Packet inspection is not yet implemented.")
-
-
-def threat_findings() -> None:
-    st.title("Threat Findings")
-    st.info("Threat detection is not yet implemented.")
-
-
-st.markdown("## Wiretrace")
-st.caption("Network Traffic Analysis")
+initialize_state()
 
 navigation = st.navigation(
     [
-        st.Page(overview, title="Overview", default=True),
-        st.Page(network_explorer, title="Network Explorer"),
-        st.Page(packet_inspector, title="Packet Inspector"),
-        st.Page(threat_findings, title="Threat Findings"),
+        st.Page(
+            render_overview,
+            title="Overview",
+            default=True,
+        ),
+        st.Page(
+            render_network_explorer,
+            title="Network Explorer",
+        ),
+        st.Page(
+            render_packet_inspector,
+            title="Packet Inspector",
+        ),
+        st.Page(
+            render_threat_findings,
+            title="Threat Findings",
+        ),
     ],
     position="top",
 )
+
+render_header()
+render_capture_controls()
+render_capture_status()
 
 navigation.run()
