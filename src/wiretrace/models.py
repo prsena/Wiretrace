@@ -4,6 +4,7 @@ Data models for network packets and capture metadata.
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,3 +55,37 @@ class CaptureMetadata:
             return 0.0
 
         return (self.end_time - self.start_time).total_seconds()
+
+
+class Severity(StrEnum):
+    """
+    Severity levels for detected network anomalies.
+    """
+
+    INFO = "info"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+@dataclass(frozen=True, slots=True)
+class ThreatFinding:
+    """
+    Represent a potentially suspicious network activity finding.
+    """
+
+    rule_id: str
+    title: str
+    severity: Severity
+    category: str
+    description: str
+    recommendation: str
+    packet_count: int
+
+    source_ip: str | None = None
+    destination_ip: str | None = None
+    first_seen: datetime | None = None
+    last_seen: datetime | None = None
+    evidence_packet_numbers: tuple[int, ...] = ()
+    details: tuple[tuple[str, str], ...] = ()
