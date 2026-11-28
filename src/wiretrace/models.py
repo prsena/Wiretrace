@@ -11,6 +11,7 @@ class PacketRecord:
     """
     Represent a single decoded packet network.
     """
+
     number: int
     timestamp: datetime
     length: int
@@ -38,6 +39,7 @@ class CaptureMetadata:
     """
     Represent basic information about a network capture.
     """
+
     filename: str
     file_size: int
     packet_count: int
