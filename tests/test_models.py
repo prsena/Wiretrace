@@ -11,7 +11,9 @@ from wiretrace.models import CaptureMetadata, PacketRecord
 
 
 def test_packet_record_creation() -> None:
-    # Verify that packet information is stored correctly
+    """
+    Verify that packet information is stored correctly.
+    """
     packet = PacketRecord(
         number=1,
         timestamp=datetime(2026, 11, 28, tzinfo=UTC),
@@ -37,7 +39,9 @@ def test_packet_record_creation() -> None:
 
 
 def test_packet_record_optional_fields() -> None:
-    # Verify default values for unavailable packet information.
+    """
+    Verify default values for unavailable packet information.
+    """
     packet = PacketRecord(
         number=1,
         timestamp=datetime(2026, 11, 28, tzinfo=UTC),
@@ -59,7 +63,9 @@ def test_packet_record_optional_fields() -> None:
 
 
 def test_packet_record_is_immutable() -> None:
-    """Verify that extracted packet records cannot be modified."""
+    """
+    Verify that extracted packet records cannot be modified.
+    """
     packet = PacketRecord(
         number=1,
         timestamp=datetime(2026, 11, 28, tzinfo=UTC),
@@ -72,7 +78,9 @@ def test_packet_record_is_immutable() -> None:
 
 
 def test_capture_metadata_creation() -> None:
-    """Verify that capture metadata is stored correctly."""
+    """
+    Verify that capture metadata is stored correctly.
+    """
     metadata = CaptureMetadata(
         filename="sample.pcap",
         file_size=1024,
@@ -85,7 +93,9 @@ def test_capture_metadata_creation() -> None:
 
 
 def test_capture_duration() -> None:
-    """Verify capture duration calculation."""
+    """
+    Verify capture duration calculation.
+    """
     start = datetime(2026, 11, 28, tzinfo=UTC)
     end = start + timedelta(seconds=120)
 
@@ -101,7 +111,9 @@ def test_capture_duration() -> None:
 
 
 def test_empty_capture_duration() -> None:
-    """Verify duration when capture timestamps are unavailable."""
+    """
+    Verify duration when capture timestamps are unavailable.
+    """
     metadata = CaptureMetadata(
         filename="empty.pcap",
         file_size=24,

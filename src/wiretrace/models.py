@@ -8,7 +8,9 @@ from datetime import datetime
 
 @dataclass(frozen=True, slots=True)
 class PacketRecord:
-    # Represent a single decoded packet network
+    """
+    Represent a single decoded packet network.
+    """
     number: int
     timestamp: datetime
     length: int
@@ -33,7 +35,9 @@ class PacketRecord:
 
 @dataclass(frozen=True, slots=True)
 class CaptureMetadata:
-    # Represent basic information about a network capture
+    """
+    Represent basic information about a network capture.
+    """
     filename: str
     file_size: int
     packet_count: int
