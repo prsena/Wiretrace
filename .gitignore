@@ -238,3 +238,6 @@ __marimo__/
 # Private cryptographic material
 *.pem
 *.key
+
+# macOS system files
+.DS_Store
