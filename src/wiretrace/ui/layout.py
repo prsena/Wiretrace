@@ -57,7 +57,7 @@ def render_header() -> None:
 
     with version_column:
         st.caption("VERSION")
-        st.markdown("**v0.1.0**")
+        st.markdown("**v1.0.0**")
 
 
 def render_capture_controls() -> None:
