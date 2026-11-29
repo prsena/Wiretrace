@@ -48,6 +48,18 @@ def render_packet_inspector() -> None:
     _render_raw_bytes(selected_packet)
 
 
+def _reset_packet_selection() -> None:
+    """
+    Reset pagination and packet selection when filters change.
+    """
+
+    st.session_state["inspector_page"] = 1
+    st.session_state.pop(
+        "inspector_selected_packet",
+        None,
+    )
+
+
 def _render_filters(
     packets: Sequence[PacketRecord],
 ) -> list[PacketRecord]:
@@ -65,6 +77,7 @@ def _render_filters(
                 "Search packets",
                 placeholder="IP address, protocol, port, or summary",
                 key="inspector_search",
+                on_change=_reset_packet_selection,
             )
             .strip()
             .lower()
@@ -77,6 +90,7 @@ def _render_filters(
                 "Protocol",
                 options=["All protocols", *protocols],
                 key="inspector_protocol",
+                on_change=_reset_packet_selection,
             )
 
         with source_column:
@@ -85,6 +99,7 @@ def _render_filters(
                     "Source IP",
                     placeholder="Any source",
                     key="inspector_source",
+                    on_change=_reset_packet_selection,
                 )
                 .strip()
                 .lower()
@@ -96,6 +111,7 @@ def _render_filters(
                     "Destination IP",
                     placeholder="Any destination",
                     key="inspector_destination",
+                    on_change=_reset_packet_selection,
                 )
                 .strip()
                 .lower()
@@ -108,6 +124,7 @@ def _render_filters(
                 "Source port",
                 placeholder="Any port",
                 key="inspector_source_port",
+                on_change=_reset_packet_selection,
             ).strip()
 
         with destination_port_column:
@@ -115,6 +132,7 @@ def _render_filters(
                 "Destination port",
                 placeholder="Any port",
                 key="inspector_destination_port",
+                on_change=_reset_packet_selection,
             ).strip()
 
     for port in (source_port, destination_port):
@@ -187,13 +205,21 @@ def _render_packet_table(
 
         total_pages = (len(packets) + PACKETS_PER_PAGE - 1) // PACKETS_PER_PAGE
 
+        current_page = st.session_state.get(
+            "inspector_page",
+            1,
+        )
+
+        if not 1 <= current_page <= total_pages:
+            st.session_state["inspector_page"] = 1
+
         page = st.number_input(
             "Page",
             min_value=1,
             max_value=total_pages,
-            value=1,
             step=1,
-            key=f"inspector_page_{total_pages}",
+            key="inspector_page",
+            disabled=total_pages == 1,
         )
 
         start = (page - 1) * PACKETS_PER_PAGE
@@ -236,6 +262,9 @@ def _render_packet_table(
         )
 
         packet_numbers = [packet.number for packet in visible_packets]
+
+        if st.session_state.get("inspector_selected_packet") not in packet_numbers:
+            st.session_state.pop("inspector_selected_packet", None)
 
         selected_number = st.selectbox(
             "Select a packet to inspect",

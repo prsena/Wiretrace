@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from wiretrace.analysis import (
+    MAX_TIMELINE_BINS,
     build_network_graph,
     get_capture_statistics,
     get_connections,
@@ -419,3 +420,36 @@ def test_empty_network_graph() -> None:
 
     assert graph.number_of_nodes() == 0
     assert graph.number_of_edges() == 0
+
+
+def test_traffic_timeline_limits_large_timestamp_gaps():
+    """
+    Verify that large timestamp gaps cannot create
+    excessive timeline bins.
+    """
+
+    start = datetime(2026, 1, 1, tzinfo=UTC)
+
+    packets = [
+        PacketRecord(
+            number=1,
+            timestamp=start,
+            length=60,
+            protocol="TCP",
+        ),
+        PacketRecord(
+            number=2,
+            timestamp=start + timedelta(days=365),
+            length=100,
+            protocol="TCP",
+        ),
+    ]
+
+    timeline = get_traffic_timeline(
+        packets,
+        interval_seconds=1,
+    )
+
+    assert len(timeline) <= MAX_TIMELINE_BINS
+    assert timeline["packet_count"].sum() == 2
+    assert timeline["byte_count"].sum() == 160

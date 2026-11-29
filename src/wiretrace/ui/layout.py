@@ -107,6 +107,11 @@ def render_capture_controls() -> None:
             "Use Clear capture to remove the active analysis."
         )
 
+        st.caption(
+            "Network captures may contain sensitive information. "
+            "Only analyze captures you are authorized to access."
+        )
+
 
 def _load_uploaded_capture(uploaded_file) -> None:
     """
@@ -187,6 +192,11 @@ def render_capture_status() -> None:
                 f" · {format_bytes(metadata.file_size)}"
                 f" · {metadata.duration_seconds:.2f} seconds"
                 f" · {len(capture.findings)} findings"
+            )
+
+            st.caption(
+                "Clearing a capture removes the active analysis "
+                "from the application session."
             )
 
         with action_column:

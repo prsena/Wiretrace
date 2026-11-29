@@ -10,6 +10,8 @@ import pandas as pd
 
 from wiretrace.models import CaptureMetadata, PacketRecord
 
+MAX_TIMELINE_BINS = 1_000
+
 
 def get_capture_statistics(
     metadata: CaptureMetadata,
@@ -199,8 +201,12 @@ def get_traffic_timeline(
     interval_seconds: int = 1,
 ) -> pd.DataFrame:
     """
-    Aggregate network traffic into fixed time intervals.
+    Aggregate network traffic into bounded time intervals.
+
+    Automatically increase the interval when necessary to
+    prevent excessive allocation of empty time bins.
     """
+
     if interval_seconds < 1:
         raise ValueError("Interval must be at least 1 second.")
 
@@ -227,8 +233,17 @@ def get_traffic_timeline(
 
     traffic = traffic.set_index("timestamp").sort_index()
 
+    duration = (traffic.index[-1] - traffic.index[0]).total_seconds()
+
+    minimum_interval = int(duration // MAX_TIMELINE_BINS) + 1
+
+    effective_interval = max(
+        interval_seconds,
+        minimum_interval,
+    )
+
     timeline = traffic.resample(
-        f"{interval_seconds}s",
+        f"{effective_interval}s",
         origin="start",
     ).agg(
         packet_count=("byte_count", "size"),

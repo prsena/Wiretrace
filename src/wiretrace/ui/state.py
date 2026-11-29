@@ -16,6 +16,7 @@ from wiretrace.models import (
 from wiretrace.parser import parse_capture
 
 CAPTURE_STATE_KEY = "wiretrace_capture"
+CAPTURE_WIDGET_PREFIXES = ("inspector_", "network_selected_host", "findings_")
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +63,9 @@ def load_capture(
 ) -> CaptureState:
     """
     Parse a capture and store its detection results.
+
+    Preserve the existing investigation if parsing
+    or detection fails.
     """
 
     metadata, packets = parse_capture(path)
@@ -83,6 +87,8 @@ def load_capture(
         findings=tuple(findings),
     )
 
+    reset_investigation_state()
+
     st.session_state[CAPTURE_STATE_KEY] = capture
 
     return capture
@@ -90,7 +96,21 @@ def load_capture(
 
 def clear_capture() -> None:
     """
-    Remove the currently loaded capture from session state.
+    Remove the active capture and reset its
+    associated investigation state.
     """
 
+    reset_investigation_state()
+
     st.session_state[CAPTURE_STATE_KEY] = None
+
+
+def reset_investigation_state() -> None:
+    """
+    Reset investigation-specific widget state when
+    the active capture changes.
+    """
+
+    for key in list(st.session_state.keys()):
+        if key.startswith(CAPTURE_WIDGET_PREFIXES):
+            del st.session_state[key]

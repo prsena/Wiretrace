@@ -152,6 +152,8 @@ activemq-data/
 # Environments
 .env
 .envrc
+.env.*
+!.env.example
 .venv
 .venv-*/
 env/
@@ -232,3 +234,7 @@ __marimo__/
 !data/samples/normal_traffic.pcap
 !data/samples/mixed_traffic.pcapng
 !data/samples/suspicious_traffic.pcap
+
+# Private cryptographic material
+*.pem
+*.key
