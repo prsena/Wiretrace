@@ -9,6 +9,8 @@ A network traffic analysis and security investigation tool for inspecting packet
 ![License](https://img.shields.io/badge/license-MIT-blue)
 [![CI](https://github.com/prsena/Wiretrace/actions/workflows/ci.yml/badge.svg)](https://github.com/prsena/Wiretrace/actions/workflows/ci.yml)
 
+**Latest release:** [Wiretrace v1.0.0](https://github.com/prsena/Wiretrace/releases/tag/v1.0.0) - November 29, 2026
+
 ## Overview
 
 Wiretrace provides an interactive, locally hosted environment for offline network traffic analysis and packet-level security investigations.
