@@ -19,10 +19,11 @@ from wiretrace.ui.layout import format_bytes
 from wiretrace.ui.state import CaptureState, get_capture
 
 NODE_COLOR = "#38BDF8"
-EDGE_COLOR = "#64748B"
+EDGE_COLOR = "#94A3B8"
 
 MAX_GRAPH_NODES = 50
 MAX_GRAPH_EDGES = 200
+MAX_CIRCULAR_LAYOUT_NODES = 10
 
 
 def render_network_explorer() -> None:
@@ -113,6 +114,28 @@ def _limit_graph(graph: nx.DiGraph) -> nx.DiGraph:
     return limited_graph
 
 
+def _get_node_positions(graph: nx.DiGraph) -> dict:
+    """
+    Calculate readable node positions for the network topology.
+    """
+
+    layout_graph = graph.to_undirected()
+
+    if layout_graph.number_of_nodes() <= MAX_CIRCULAR_LAYOUT_NODES:
+        return nx.circular_layout(
+            layout_graph,
+            scale=1.0,
+        )
+
+    return nx.spring_layout(
+        layout_graph,
+        seed=42,
+        iterations=100,
+        weight=None,
+        scale=1.0,
+    )
+
+
 def _render_topology(capture: CaptureState) -> None:
     """
     Visualize observed network communications as a graph.
@@ -134,12 +157,7 @@ def _render_topology(capture: CaptureState) -> None:
                 f"and {limited_graph.number_of_edges()} connections."
             )
 
-        positions = nx.spring_layout(
-            limited_graph,
-            seed=42,
-            iterations=50,
-            weight=None,
-        )
+        positions = _get_node_positions(limited_graph)
 
         figure = go.Figure()
 
@@ -149,6 +167,24 @@ def _render_topology(capture: CaptureState) -> None:
 
             source_x, source_y = positions[source]
             destination_x, destination_y = positions[destination]
+
+            delta_x = destination_x - source_x
+            delta_y = destination_y - source_y
+            distance = math.hypot(delta_x, delta_y)
+
+            if distance == 0:
+                continue
+
+            if limited_graph.has_edge(destination, source):
+                offset = 0.045
+
+                offset_x = -delta_y / distance * offset
+                offset_y = delta_x / distance * offset
+
+                source_x += offset_x
+                source_y += offset_y
+                destination_x += offset_x
+                destination_y += offset_y
 
             width = min(
                 5,
@@ -166,13 +202,13 @@ def _render_topology(capture: CaptureState) -> None:
                 ayref="y",
                 text="",
                 showarrow=True,
-                arrowhead=2,
-                arrowsize=1,
+                arrowhead=3,
+                arrowsize=1.2,
                 arrowwidth=width,
                 arrowcolor=EDGE_COLOR,
                 standoff=25,
-                startstandoff=15,
-                opacity=0.8,
+                startstandoff=25,
+                opacity=0.9,
             )
 
         node_x = []
@@ -225,27 +261,27 @@ def _render_topology(capture: CaptureState) -> None:
             )
         )
 
-        figure.update_layout(
-            height=480,
-            margin=dict(l=30, r=30, t=20, b=40),
-            xaxis=dict(
-                visible=False,
-                range=[-1.35, 1.35],
-            ),
-            yaxis=dict(
-                visible=False,
-                range=[-1.35, 1.35],
-                scaleanchor="x",
-                scaleratio=1,
-            ),
-            hovermode="closest",
-            dragmode="pan",
-        )
-
         style_chart(
             figure,
             height=480,
             show_grid=False,
+        )
+
+        figure.update_layout(
+            height=480,
+            margin=dict(l=30, r=30, t=30, b=40),
+            xaxis=dict(
+                visible=False,
+                range=[-1.4, 1.4],
+                autorange=False,
+            ),
+            yaxis=dict(
+                visible=False,
+                range=[-1.4, 1.4],
+                autorange=False,
+            ),
+            hovermode="closest",
+            dragmode="pan",
         )
 
         st.plotly_chart(
