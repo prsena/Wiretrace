@@ -99,7 +99,10 @@ def render_capture_controls() -> None:
         "Capture Management",
         expanded=True,
     ):
-        sample_column, action_column = st.columns([3, 1])
+        sample_column, action_column = st.columns(
+            [4, 1],
+            vertical_alignment="bottom",
+        )
 
         with sample_column:
             sample_name = st.selectbox(
@@ -110,12 +113,11 @@ def render_capture_controls() -> None:
             )
 
         with action_column:
-            st.write("")
-
             if st.button(
                 "Load sample",
                 type="primary",
                 key="load_sample",
+                width="stretch",
             ):
                 _load_sample_capture(sample_name)
 
