@@ -5,6 +5,7 @@ Main entry point for Wiretrace.
 import streamlit as st
 
 from wiretrace.ui.layout import (
+    initialize_demo_capture,
     render_capture_controls,
     render_capture_status,
     render_header,
@@ -23,6 +24,7 @@ st.set_page_config(
 )
 
 initialize_state()
+initialize_demo_capture()
 
 navigation = st.navigation(
     [

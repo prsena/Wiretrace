@@ -18,7 +18,7 @@ from wiretrace.ui.state import (
     load_capture,
 )
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+PROJECT_ROOT = Path.cwd()
 SAMPLES_DIRECTORY = PROJECT_ROOT / "data" / "samples"
 
 SAMPLE_CAPTURES = {
@@ -26,6 +26,28 @@ SAMPLE_CAPTURES = {
     "Mixed protocol traffic": "mixed_traffic.pcapng",
     "Suspicious traffic": "suspicious_traffic.pcap",
 }
+
+
+def initialize_demo_capture() -> None:
+    """
+    Automatically load the default synthetic capture once
+    per application session.
+    """
+
+    if st.session_state.get("demo_initialized", False):
+        return
+
+    if get_capture() is None:
+        sample_path = SAMPLES_DIRECTORY / SAMPLE_CAPTURES["Suspicious traffic"]
+
+        try:
+            load_capture(sample_path)
+
+        except (CaptureParseError, OSError):
+            st.error("Unable to initialize the demo capture.")
+            return
+
+    st.session_state["demo_initialized"] = True
 
 
 def format_bytes(size: int) -> str:
@@ -62,54 +84,44 @@ def render_header() -> None:
 
 def render_capture_controls() -> None:
     """
-    Render controls for uploading and loading network captures.
+    Render sample capture controls for the public demonstration.
+
+    File uploads are disabled to prevent sensitive network
+    captures from being submitted to the hosted application.
     """
+
+    st.info(
+        "Public Demo — Explore Wiretrace using synthetic network "
+        "captures. Download the local version to analyze your own files."
+    )
 
     with st.expander(
         "Capture Management",
         expanded=True,
     ):
-        upload_column, sample_column = st.columns([2, 1])
-
-        with upload_column:
-            uploaded_file = st.file_uploader(
-                "Upload a network capture",
-                type=["pcap", "pcapng"],
-                help="Maximum supported capture size: 25 MB.",
-                key="capture_upload",
-            )
-
-            if st.button(
-                "Analyze capture",
-                type="primary",
-                disabled=uploaded_file is None,
-                key="analyze_capture",
-            ):
-                if uploaded_file is not None:
-                    _load_uploaded_capture(uploaded_file)
+        sample_column, action_column = st.columns([3, 1])
 
         with sample_column:
             sample_name = st.selectbox(
                 "Sample capture",
                 options=list(SAMPLE_CAPTURES),
+                index=2,
                 key="sample_selection",
             )
 
+        with action_column:
+            st.write("")
+
             if st.button(
                 "Load sample",
+                type="primary",
                 key="load_sample",
             ):
                 _load_sample_capture(sample_name)
 
         st.caption(
-            "Capture analysis is performed locally. "
-            "Temporary uploaded files are removed after processing. "
-            "Use Clear capture to remove the active analysis."
-        )
-
-        st.caption(
-            "Network captures may contain sensitive information. "
-            "Only analyze captures you are authorized to access."
+            "All sample captures contain synthetic network traffic. "
+            "Analysis is performed on the hosted server."
         )
 
 
@@ -172,10 +184,7 @@ def render_capture_status() -> None:
     capture = get_capture()
 
     if capture is None:
-        st.info(
-            "No capture loaded. Upload a capture or "
-            "select a sample to begin your investigation."
-        )
+        st.info("No capture loaded. Select a sample to begin your investigation.")
         return
 
     metadata = capture.metadata
