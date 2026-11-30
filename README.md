@@ -8,6 +8,7 @@ A network traffic analysis and security investigation tool for inspecting packet
 ![Coverage](https://img.shields.io/badge/coverage-92%25-success)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 [![CI](https://github.com/prsena/Wiretrace/actions/workflows/ci.yml/badge.svg)](https://github.com/prsena/Wiretrace/actions/workflows/ci.yml)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)](https://wiretrace.streamlit.app/)
 
 **Latest release:** [Wiretrace v1.0.0](https://github.com/prsena/Wiretrace/releases/tag/v1.0.0) - November 29, 2026
 
@@ -27,16 +28,27 @@ Wiretrace provides an interactive, locally hosted environment for offline networ
 
 ## Technology Stack
 
-| Category | Technologies |
-| --- | --- |
-| Language | Python |
-| Packet Analysis | Scapy |
-| Data Processing | Pandas |
-| Interface | Streamlit |
-| Visualization | Plotly, NetworkX |
-| Testing | Pytest, pytest-cov |
-| Code Quality | Ruff |
-| CI | GitHub Actions |
+| Category        | Technologies       |
+| --------------- | ------------------ |
+| Language        | Python             |
+| Packet Analysis | Scapy              |
+| Data Processing | Pandas             |
+| Interface       | Streamlit          |
+| Visualization   | Plotly, NetworkX   |
+| Testing         | Pytest, pytest-cov |
+| Code Quality    | Ruff               |
+| CI              | GitHub Actions     |
+
+## Live Demo
+
+Explore Wiretrace directly in your browser.
+
+[Launch Wiretrace](https://wiretrace.streamlit.app/)
+
+The public demo includes all four analysis dashboards and three
+synthetic network captures. File uploads are disabled for privacy
+and security. To analyze your own captures, follow the local
+installation instructions below.
 
 ## Quick Start
 
